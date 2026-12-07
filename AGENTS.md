@@ -1,7 +1,7 @@
 # AGENTS.md: Instructions for AI coding assistants
 
 ## Project
-UniMind Portal: a redesigned university portal with a role-aware AI agent.
+Campus AI Portal: a redesigned university portal with a role-aware AI agent.
 Roles: `outsider` (public/applicant), `student`, `teacher`, `admin`.
 This is a solo semester project for an AI course. Quality, security, and
 explainability matter more than feature count. The author must be able to
