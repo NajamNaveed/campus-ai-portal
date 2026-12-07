@@ -11,5 +11,15 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
     llm_provider: str = "gemini"
 
+    # Auth policy
+    access_token_minutes: int = 15
+    refresh_token_days: int = 7
+    max_failed_logins: int = 5
+    lockout_minutes: int = 15
+
+    @property
+    def is_production(self) -> bool:
+        return self.app_env == "production"
+
 
 settings = Settings()  # type: ignore[call-arg]
