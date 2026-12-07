@@ -46,3 +46,33 @@ def client(db_session):
 
 def login(client: TestClient, email: str, password: str = PASSWORD):
     return client.post("/auth/login", json={"email": email, "password": password})
+
+
+# ---------- fixtures with the full demo dataset (same data as `python -m app.seed`) ----------
+DEMO_PASSWORD = "Demo@12345"
+
+
+@pytest.fixture()
+def seeded_session():
+    from app.seed import seed_db
+    engine = create_engine("sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False})
+    Base.metadata.create_all(engine)
+    Session = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+    with Session() as session:
+        assert seed_db(session, DEMO_PASSWORD)
+        yield session
+
+
+@pytest.fixture()
+def sclient(seeded_session):
+    """TestClient backed by the seeded database."""
+    app.dependency_overrides[get_db] = lambda: seeded_session
+    with TestClient(app) as c:
+        yield c
+    app.dependency_overrides.clear()
+
+
+def demo_login(c: TestClient, email: str) -> dict:
+    r = c.post("/auth/login", json={"email": email, "password": DEMO_PASSWORD})
+    assert r.status_code == 200, r.text
+    return {"X-CSRF-Token": r.json()["csrf_token"]}
